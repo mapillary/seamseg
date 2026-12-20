@@ -33,6 +33,9 @@ def make_extension(name, package):
 with open(path.join(here, "README.md"), encoding="utf-8") as f:
     long_description = f.read()
 
+with open(path.join(here, "requirements.txt")) as f:
+    requirements = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+
 setuptools.setup(
     # Meta-data
     name="seamseg",
@@ -56,6 +59,7 @@ setuptools.setup(
     # Requirements
     setup_requires=["setuptools_scm"],
     python_requires=">=3, <4",
+    install_requires=requirements,
 
     # Package description
     packages=[
