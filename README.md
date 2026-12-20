@@ -38,27 +38,32 @@ versions of CUDA, or under Windows. However, we have only tested the code under 
 
 **IMPORTANT NOTE 2**: Due to some breaking changes in the handling of boolean operations, seamseg is currently not compatible with Pytorch v1.2.0 or newer.
 
-To install PyTorch, please refer to https://github.com/pytorch/pytorch#installation.
-
-To install all other dependencies using pip:
-```bash
-pip install -r requirements.txt
-```
+**CUDA toolkit required**: `seamseg` compiles CUDA extensions when it is installed, so you need the full CUDA toolkit
+(including `nvcc`), not just the GPU driver. Its version should match the CUDA version your PyTorch build uses, which you can
+check with `python -c "import torch; print(torch.version.cuda)"`. If the toolkit is not found, set `CUDA_HOME` to its install path.
 
 ### Setup
 
 Our code is split into two main components: a library containing implementations for the various network modules,
 algorithms and utilities, and a set of scripts to train / test the networks.
 
-The library, called `seamseg`, can be installed with:
+The library, called `seamseg`, can be installed together with its dependencies in three steps:
+```bash
+# 1. Install PyTorch, which is needed to build the extensions
+pip install torch==2.7.0
+# 2. Install the build tools
+pip install setuptools wheel setuptools_scm
+# 3. Install seamseg and its remaining dependencies
+pip install --no-build-isolation git+https://github.com/mapillary/seamseg.git
+```
+The `--no-build-isolation` flag is needed because `inplace_abn`, one of the dependencies, imports PyTorch while it is being
+built but does not declare it as a build requirement.
+
+To install from a local clone instead, replace step 3 with:
 ```bash
 git clone https://github.com/mapillary/seamseg.git
 cd seamseg
-python setup.py install
-```
-or, in a single line:
-```bash
-pip install git+https://github.com/mapillary/seamseg.git
+pip install --no-build-isolation .
 ```
 
 The scripts do not require installation (but they *do* require `seamseg` to be installed), and can be run
